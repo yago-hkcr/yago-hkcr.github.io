@@ -32,7 +32,373 @@
     up: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M5.5 11.5L12 5l6.5 6.5"/></svg>',
   };
 
-  /* ── 1. entrada cinética do nome ─────────────────────────────── */
+  /* ── 0. intro cinematográfica ────────────────────────────────── */
+  const INTRO_NAMES = { 'YAGO ASSIS': 1, Judô: 1, Judo: 1 };
+
+  const intro = () => {
+    const rootEl = doc.documentElement;
+    const box = $('#intro');
+    if (!box || !rootEl.classList.contains('intro-on')) {
+      if (box) box.remove();
+      rootEl.classList.add('intro-off');
+      return;
+    }
+
+    const nameEl = $('#introName');
+    const kanjiEl = $('#introKanji');
+    const subEl = $('#introSub');
+    const glowEl = $('.intro-glow', box);
+    const skipEl = $('#introSkip');
+    if (!nameEl || !kanjiEl || !subEl) {
+      box.remove();
+      rootEl.classList.remove('intro-on');
+      rootEl.classList.add('intro-off');
+      return;
+    }
+
+    const text = (nameEl.textContent || '').trim() || 'YAGO ASSIS';
+    nameEl.textContent = '';
+    [...text].forEach((ch) => {
+      const s = el('span', { class: 'ich' });
+      s.textContent = ch === ' ' ? '\u00A0' : ch;
+      nameEl.append(s);
+    });
+    const letters = $$('.ich', nameEl);
+    const n = letters.length;
+
+    const setCh = (s, o) => {
+      s.style.opacity = o.opacity ?? 0;
+      s.style.transform =
+        `translate3d(${o.x ?? 0}px, ${o.y ?? 0}px, ${o.z ?? 0}px)` +
+        ` rotateX(${o.rx ?? 0}deg) rotateY(${o.ry ?? 0}deg) rotateZ(${o.rz ?? 0}deg)` +
+        ` scale(${o.s ?? 1})`;
+      const b = o.blur ?? 0;
+      const br = o.bright ?? 1;
+      s.style.filter =
+        b > 0.1 ? `blur(${b.toFixed(1)}px) brightness(${br.toFixed(2)})` : `brightness(${br.toFixed(2)})`;
+    };
+    const setBox = (o) => {
+      box.style.transform =
+        `translate3d(${o.x ?? 0}px, ${o.y ?? 0}px, ${o.z ?? 0}px)` +
+        ` rotateX(${o.rx ?? 0}deg) rotateY(${o.ry ?? 0}deg)` +
+        ` scale(${o.s ?? 1})`;
+      box.style.opacity = o.opacity ?? 1;
+      if (glowEl) glowEl.style.opacity = o.glow ?? 0;
+    };
+    const setEl = (node, o, base = '') => {
+      node.style.transform =
+        `${base} translate3d(${o.x ?? 0}px, ${o.y ?? 0}px, ${o.z ?? 0}px)` +
+        ` rotateX(${o.rx ?? 0}deg) rotateY(${o.ry ?? 0}deg) rotateZ(${o.rz ?? 0}deg)` +
+        ` scale(${o.s ?? 1})`;
+      node.style.opacity = o.opacity ?? 0;
+      const b = o.blur ?? 0;
+      node.style.filter = b > 0.1 ? `blur(${b.toFixed(1)}px)` : 'none';
+    };
+
+    const lerp = (a, b, t) => a + (b - a) * t;
+    const easeOut = (t) => 1 - Math.pow(1 - t, 3);
+    const easeInOut = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+    const easeIn = (t) => t * t * t;
+    const easeOutBack = (t) => {
+      const c = 1.70158;
+      const u = t - 1;
+      return 1 + u * u * ((c + 1) * u + c);
+    };
+    const seg = (t, a, b) => clamp((t - a) / (b - a), 0, 1);
+
+    /* estado inicial */
+    letters.forEach((s) => setCh(s, { opacity: 0, y: 110, z: -420, rx: -72, ry: 28, blur: 14, bright: 0.4 }));
+    setEl(kanjiEl, { opacity: 0, s: 0.45, z: -700, blur: 26 }, 'translate(-50%, -50%)');
+    setEl(subEl, { opacity: 0, y: 26, blur: 8 }, 'translate(-50%, 0)');
+    setBox({ opacity: 1, glow: 0 });
+
+    /* ── áudio (sintetizado; só após gesto) ── */
+    let actx = null;
+    let master = null;
+    const ensureAudio = () => {
+      if (actx) {
+        if (actx.state === 'suspended') actx.resume().catch(() => {});
+        return actx;
+      }
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return null;
+      try {
+        actx = new AC();
+        master = actx.createGain();
+        master.gain.value = 0.5;
+        const comp = actx.createDynamicsCompressor();
+        comp.threshold.value = -18;
+        comp.ratio.value = 8;
+        master.connect(comp);
+        comp.connect(actx.destination);
+        return actx;
+      } catch (e) {
+        actx = null;
+        return null;
+      }
+    };
+    const noiseBuf = () => {
+      const len = Math.floor(actx.sampleRate * 1.2);
+      const buf = actx.createBuffer(1, len, actx.sampleRate);
+      const d = buf.getChannelData(0);
+      for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+      return buf;
+    };
+    const env = (g, t0, a, peak, dec) => {
+      g.gain.setValueAtTime(0.0001, t0);
+      g.gain.exponentialRampToValueAtTime(Math.max(0.0002, peak), t0 + a);
+      g.gain.exponentialRampToValueAtTime(0.0001, t0 + a + dec);
+    };
+    const playTick = (i) => {
+      if (!actx || !master) return;
+      const t0 = actx.currentTime;
+      const o = actx.createOscillator();
+      o.type = 'sine';
+      o.frequency.value = 820 + i * 46;
+      const g = actx.createGain();
+      env(g, t0, 0.004, 0.22, 0.12);
+      o.connect(g);
+      g.connect(master);
+      o.start(t0);
+      o.stop(t0 + 0.2);
+    };
+    const playBoom = (deep = false) => {
+      if (!actx || !master) return;
+      const t0 = actx.currentTime;
+      const o = actx.createOscillator();
+      o.type = 'sine';
+      o.frequency.setValueAtTime(deep ? 96 : 118, t0);
+      o.frequency.exponentialRampToValueAtTime(36, t0 + 0.65);
+      const og = actx.createGain();
+      env(og, t0, 0.006, deep ? 0.85 : 0.7, 0.75);
+      o.connect(og);
+      og.connect(master);
+      o.start(t0);
+      o.stop(t0 + 0.9);
+      const src = actx.createBufferSource();
+      src.buffer = noiseBuf();
+      const f = actx.createBiquadFilter();
+      f.type = 'lowpass';
+      f.frequency.setValueAtTime(520, t0);
+      f.frequency.exponentialRampToValueAtTime(90, t0 + 0.5);
+      const ng = actx.createGain();
+      env(ng, t0, 0.004, 0.4, 0.4);
+      src.connect(f);
+      f.connect(ng);
+      ng.connect(master);
+      src.start(t0);
+      src.stop(t0 + 0.5);
+    };
+    const playWhoosh = () => {
+      if (!actx || !master) return;
+      const t0 = actx.currentTime;
+      const src = actx.createBufferSource();
+      src.buffer = noiseBuf();
+      const f = actx.createBiquadFilter();
+      f.type = 'bandpass';
+      f.Q.value = 1.4;
+      f.frequency.setValueAtTime(340, t0);
+      f.frequency.exponentialRampToValueAtTime(2400, t0 + 0.55);
+      f.frequency.exponentialRampToValueAtTime(500, t0 + 1.05);
+      const g = actx.createGain();
+      g.gain.setValueAtTime(0.0001, t0);
+      g.gain.exponentialRampToValueAtTime(0.5, t0 + 0.5);
+      g.gain.exponentialRampToValueAtTime(0.0001, t0 + 1.05);
+      src.connect(f);
+      f.connect(g);
+      g.connect(master);
+      src.start(t0);
+      src.stop(t0 + 1.15);
+    };
+    const playShimmer = () => {
+      if (!actx || !master) return;
+      const t0 = actx.currentTime;
+      [523.25, 783.99, 1046.5].forEach((fr, i) => {
+        const o = actx.createOscillator();
+        o.type = 'sine';
+        o.frequency.value = fr;
+        const g = actx.createGain();
+        const s0 = t0 + i * 0.07;
+        g.gain.setValueAtTime(0.0001, s0);
+        g.gain.exponentialRampToValueAtTime(0.14, s0 + 0.03);
+        g.gain.exponentialRampToValueAtTime(0.0001, s0 + 1.1);
+        o.connect(g);
+        g.connect(master);
+        o.start(s0);
+        o.stop(s0 + 1.2);
+      });
+    };
+
+    /* ── coreografia ── */
+    const T = { nameIn: 350, letters: 110, nameHold: 500, nameOut: 650, kanji: 850, sub: 500, zoom: 1400, hold: 650 };
+    const nameStart = T.nameIn;
+    const nameEnd = nameStart + (n - 1) * T.letters + 700;
+    const nameOutStart = nameEnd + T.nameHold;
+    const kanjiStart = nameOutStart + T.nameOut - 150;
+    const subStart = kanjiStart + 620;
+    const zoomStart = subStart + T.sub + T.hold;
+    const total = zoomStart + T.zoom + 350;
+
+    const played = new Set();
+    const fire = (key, fn) => {
+      if (played.has(key)) return;
+      played.add(key);
+      fn();
+    };
+
+    let finished = false;
+    let rafId = 0;
+    let startTs = 0;
+
+    const finish = () => {
+      if (finished) return;
+      finished = true;
+      cancelAnimationFrame(rafId);
+      try {
+        sessionStorage.setItem('intro-played', '1');
+      } catch (e) {}
+      box.classList.add('is-done');
+      rootEl.classList.remove('intro-on');
+      rootEl.classList.add('intro-off');
+      letters.forEach((s) => {
+        s.style.opacity = 1;
+        s.style.transform = 'none';
+        s.style.filter = 'none';
+      });
+      setTimeout(() => box.remove(), 900);
+    };
+
+    const frame = (ts) => {
+      if (finished) return;
+      if (!startTs) startTs = ts;
+      const t = ts - startTs;
+
+      /* nome: entra letra por letra */
+      letters.forEach((s, i) => {
+        const st = nameStart + i * T.letters;
+        const p = easeOut(seg(t, st, st + 700));
+        const outP = easeInOut(seg(t, nameOutStart + i * 35, nameOutStart + i * 35 + 420));
+        const enter = {
+          opacity: p,
+          y: lerp(110, 0, p),
+          z: lerp(-420, 0, p),
+          rx: lerp(-72, 0, p),
+          ry: lerp(28, 0, p),
+          blur: lerp(14, 0, p),
+          bright: lerp(0.4, 1, p),
+        };
+        if (outP > 0) {
+          setCh(s, {
+            opacity: lerp(enter.opacity, 0, outP),
+            y: lerp(enter.y, -90, outP),
+            z: lerp(enter.z, 260, outP),
+            rx: lerp(enter.rx, 40, outP),
+            ry: lerp(enter.ry, -18, outP),
+            blur: lerp(enter.blur, 12, outP),
+            bright: lerp(enter.bright, 0.5, outP),
+          });
+        } else {
+          setCh(s, enter);
+        }
+        if (actx && t >= st && t < st + 60) fire('tick' + i, () => playTick(i));
+      });
+
+      const nameInP = easeOut(seg(t, nameStart, nameStart + 500));
+      const nameOutP = easeInOut(seg(t, nameOutStart, nameOutStart + T.nameOut));
+      const glowName = Math.max(0, Math.min(nameInP, 1 - nameOutP));
+
+      /* kanji: impacto */
+      const kIn = easeOutBack(seg(t, kanjiStart, kanjiStart + T.kanji));
+      const kOut = easeIn(seg(t, zoomStart, zoomStart + T.zoom));
+      setEl(
+        kanjiEl,
+        {
+          opacity: Math.min(kIn, 1) * (1 - kOut * 0.35),
+          s: lerp(0.45, 1, Math.min(Math.max(kIn, 0), 1)) * lerp(1, 7, kOut),
+          z: lerp(-700, 0, Math.min(Math.max(kIn, 0), 1)) + kOut * 900,
+          blur: lerp(26, 0, Math.min(Math.max(kIn, 0), 1)) + kOut * 14,
+          rz: lerp(-4, 0, Math.min(Math.max(kIn, 0), 1)),
+        },
+        'translate(-50%, -50%)'
+      );
+      if (actx && t >= kanjiStart && t < kanjiStart + 80) fire('boom1', () => playBoom(false));
+      if (actx && t >= zoomStart && t < zoomStart + 80) {
+        fire('whoosh', playWhoosh);
+        fire('shimmer', playShimmer);
+        fire('boom2', () => playBoom(true));
+      }
+
+      /* legenda */
+      const sIn = easeOut(seg(t, subStart, subStart + T.sub));
+      setEl(
+        subEl,
+        {
+          opacity: Math.min(sIn, 1) * (1 - kOut),
+          y: lerp(26, 0, sIn) - kOut * 40,
+          blur: lerp(8, 0, sIn) + kOut * 10,
+        },
+        'translate(-50%, 0)'
+      );
+
+      /* câmera do conjunto + fade final */
+      const zoomP = easeIn(seg(t, zoomStart, zoomStart + T.zoom));
+      const glow = Math.max(glowName * 0.55, (t >= kanjiStart ? Math.min(kIn, 1) : 0) * 0.85);
+      const fade = t > total - 350 ? clamp(1 - (t - (total - 350)) / 350, 0, 1) : 1;
+      setBox({
+        opacity: fade,
+        glow: glow * fade,
+        s: lerp(1, 1.12, zoomP),
+        z: zoomP * 320,
+        rx: zoomP * -4,
+      });
+
+      if (t >= total) {
+        finish();
+        return;
+      }
+      rafId = requestAnimationFrame(frame);
+    };
+
+    /* pular: clique, toque, tecla ou gesto */
+    const onGesture = () => {
+      ensureAudio();
+      if (skipEl) skipEl.classList.add('is-on');
+    };
+    const skip = () => {
+      if (finished) return;
+      setBox({ opacity: 0 });
+      finish();
+    };
+    box.addEventListener('click', skip);
+    box.addEventListener('touchstart', skip, { passive: true });
+    doc.addEventListener('keydown', (e) => {
+      if (finished) return;
+      if (e.key === 'Escape' || e.key === 'Enter' || e.key === ' ') {
+        if (e.key === ' ') e.preventDefault();
+        skip();
+      }
+    });
+    if (skipEl) {
+      skipEl.addEventListener('click', (e) => {
+        e.stopPropagation();
+        skip();
+      });
+      skipEl.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          e.stopPropagation();
+          skip();
+        }
+      });
+    }
+    doc.addEventListener('pointerdown', onGesture, { once: true });
+    doc.addEventListener('keydown', onGesture, { once: true });
+    doc.addEventListener('touchstart', onGesture, { once: true, passive: true });
+
+    rafId = requestAnimationFrame(frame);
+    setTimeout(finish, total + 1500); /* trava de segurança */
+  };
+
   const splitLetters = (node) => {
     const text = node.textContent || '';
     if (!text.trim() || node.querySelector('.ch')) return;
@@ -436,6 +802,7 @@
 
   /* ── boot ────────────────────────────────────────────────────── */
   const boot = () => {
+    intro();
     kinetic();
     stats();
     heroChrome();

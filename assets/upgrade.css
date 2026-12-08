@@ -864,8 +864,160 @@ html.lb-open {
   gap: clamp(18px, 2.2vw, 26px);
 }
 
+/* ═══════════════════════════════════════════════════════════════
+   INTRO CINEMATOGRÁFICA — nome em 3D → 柔道 → página
+   ═══════════════════════════════════════════════════════════════ */
+html.intro-on {
+  overflow: hidden;
+  height: 100%;
+}
+html.intro-on body {
+  overflow: hidden;
+  height: 100%;
+}
+.intro-off .intro {
+  display: none !important;
+}
+.intro {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  background: #000;
+  perspective: 1200px;
+  -webkit-tap-highlight-color: transparent;
+}
+.intro-vign {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(90% 70% at 50% 42%, #0000 45%, #000 100%);
+  pointer-events: none;
+}
+.intro-glow {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: min(880px, 130vw);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  background: radial-gradient(circle, #d8b26a29, #d8b26a08 42%, #0000 68%);
+  filter: blur(6px);
+  opacity: 0;
+  pointer-events: none;
+}
+.intro-name {
+  font-family: var(--display);
+  font-size: clamp(2.4rem, 12.5vw, 9rem);
+  font-weight: 400;
+  letter-spacing: 0.06em;
+  line-height: 0.95;
+  text-align: center;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: #f6f1e6;
+  -webkit-user-select: none;
+  user-select: none;
+}
+.intro-name .ich {
+  display: inline-block;
+  transform-style: preserve-3d;
+  will-change: transform, opacity, filter;
+}
+.intro-kanji {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  font-family: "Yu Mincho", "Hiragino Mincho ProN", "MS Mincho", serif;
+  font-size: clamp(7rem, 30vw, 22rem);
+  line-height: 1;
+  letter-spacing: 0.04em;
+  color: #f2efe9;
+  text-shadow:
+    0 0 90px #d8b26a4d,
+    0 24px 90px #000d;
+  white-space: nowrap;
+  -webkit-user-select: none;
+  user-select: none;
+  will-change: transform, opacity, filter;
+}
+.intro-sub {
+  position: absolute;
+  left: 50%;
+  top: calc(50% + clamp(74px, 17vw, 182px));
+  transform: translate(-50%, 0);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: clamp(0.62rem, 1.8vw, 0.85rem);
+  letter-spacing: 0.42em;
+  text-transform: uppercase;
+  color: var(--gold);
+  white-space: nowrap;
+  -webkit-user-select: none;
+  user-select: none;
+  will-change: transform, opacity, filter;
+}
+.intro-skip {
+  position: absolute;
+  right: max(18px, env(safe-area-inset-right));
+  bottom: max(18px, env(safe-area-inset-bottom));
+  padding: 10px 18px;
+  border: 1px solid #ffffff26;
+  border-radius: 999px;
+  background: #ffffff08;
+  color: #ffffffb3;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.66rem;
+  letter-spacing: 0.26em;
+  text-transform: uppercase;
+  cursor: pointer;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.5s ease, border-color 0.3s ease, color 0.3s ease, background 0.3s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+.intro-skip.is-on {
+  opacity: 1;
+  pointer-events: auto;
+}
+.intro-skip:hover,
+.intro-skip:focus-visible {
+  border-color: #d8b26a80;
+  color: var(--gold);
+  background: #d8b26a12;
+  outline: none;
+}
+.intro.is-done {
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.7s ease, visibility 0s linear 0.7s;
+  pointer-events: none;
+}
+html.intro-off .kinetic .ch {
+  opacity: 1;
+  transform: none;
+  filter: none;
+  transition: none;
+}
+html.intro-on .kinetic .ch {
+  opacity: 0;
+}
+html.intro-on .hero .reveal {
+  transition-delay: 0s !important;
+}
+
 /* ── movimento reduzido ────────────────────────────────────────── */
 @media (prefers-reduced-motion: reduce) {
+  .intro {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .intro {
+    display: none;
+  }
   .kinetic .ch {
     opacity: 1;
     transform: none;
