@@ -1,0 +1,19 @@
+{
+  "name": "Yago Assis — Judô · Jiu-Jitsu",
+  "short_name": "Yago Assis",
+  "description": "Atleta de judô e jiu-jitsu. Base, disciplina e o sonho de ser atleta de base.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#07080a",
+  "theme_color": "#07080a",
+  "lang": "pt-BR",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
