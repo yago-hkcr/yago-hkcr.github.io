@@ -924,7 +924,33 @@ html.intro-on body {
 .intro-name .ich {
   display: inline-block;
   transform-style: preserve-3d;
-  will-change: transform, opacity, filter;
+  will-change: transform, opacity;
+  opacity: 0;
+}
+.intro.is-live .intro-name .ich {
+  animation:
+    ichIn 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) calc(350ms + var(--i, 0) * 110ms) both,
+    ichOut 0.42s ease-in calc(2390ms + var(--i, 0) * 35ms) both;
+}
+@keyframes ichIn {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 110px, -420px) rotateX(-72deg) rotateY(28deg);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) rotateX(0deg) rotateY(0deg);
+  }
+}
+@keyframes ichOut {
+  from {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    opacity: 0;
+    transform: translate3d(0, -90px, 260px) rotateX(40deg) rotateY(-18deg);
+  }
 }
 .intro-kanji {
   position: absolute;
@@ -942,7 +968,32 @@ html.intro-on body {
   white-space: nowrap;
   -webkit-user-select: none;
   user-select: none;
-  will-change: transform, opacity, filter;
+  will-change: transform, opacity;
+  opacity: 0;
+}
+.intro.is-live .intro-kanji {
+  animation:
+    kanjiIn 0.85s cubic-bezier(0.34, 1.56, 0.64, 1) 2.9s both,
+    kanjiZoom 1.4s cubic-bezier(0.55, 0, 0.55, 1) 4.2s both;
+}
+@keyframes kanjiIn {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -50%) translate3d(0, 0, -700px) rotate(-4deg) scale(0.45);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, -50%) translate3d(0, 0, 0) rotate(0deg) scale(1);
+  }
+}
+@keyframes kanjiZoom {
+  from {
+    transform: translate(-50%, -50%) translate3d(0, 0, 0) scale(1);
+  }
+  to {
+    opacity: 0.65;
+    transform: translate(-50%, -50%) translate3d(0, 0, 900px) scale(7);
+  }
 }
 .intro-sub {
   position: absolute;
@@ -957,7 +1008,61 @@ html.intro-on body {
   white-space: nowrap;
   -webkit-user-select: none;
   user-select: none;
-  will-change: transform, opacity, filter;
+  will-change: transform, opacity;
+  opacity: 0;
+}
+.intro.is-live .intro-sub {
+  animation:
+    subIn 0.5s ease-out 3.52s both,
+    subOut 1.4s ease-in 4.2s both;
+}
+@keyframes subIn {
+  from {
+    opacity: 0;
+    transform: translate(-50%, 0) translate3d(0, 26px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, 0) translate3d(0, 0, 0);
+  }
+}
+@keyframes subOut {
+  from {
+    opacity: 1;
+    transform: translate(-50%, 0) translate3d(0, 0, 0);
+  }
+  to {
+    opacity: 0;
+    transform: translate(-50%, 0) translate3d(0, -40px, 0);
+  }
+}
+.intro.is-live .intro-glow {
+  animation: glowPulse 3.2s ease-in-out 0.4s 2 both;
+}
+@keyframes glowPulse {
+  0% {
+    opacity: 0;
+  }
+  35% {
+    opacity: 0.85;
+  }
+  65% {
+    opacity: 0.35;
+  }
+  100% {
+    opacity: 0.85;
+  }
+}
+.intro.is-live {
+  animation: introCam 1.4s cubic-bezier(0.55, 0, 0.55, 1) 4.2s both;
+}
+@keyframes introCam {
+  from {
+    transform: scale(1);
+  }
+  to {
+    transform: scale(1.12);
+  }
 }
 .intro-skip {
   position: absolute;
@@ -994,6 +1099,68 @@ html.intro-on body {
   visibility: hidden;
   transition: opacity 0.7s ease, visibility 0s linear 0.7s;
   pointer-events: none;
+}
+.intro-snd {
+  position: absolute;
+  left: max(18px, env(safe-area-inset-left));
+  bottom: max(18px, env(safe-area-inset-bottom));
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 16px;
+  border: 1px solid rgba(216, 178, 106, 0.45);
+  border-radius: 999px;
+  background: rgba(216, 178, 106, 0.08);
+  color: var(--gold);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.66rem;
+  letter-spacing: 0.26em;
+  text-transform: uppercase;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.intro-snd svg {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.intro-snd .snd-wave {
+  opacity: 0.25;
+}
+.intro-snd.is-on {
+  border-color: rgba(216, 178, 106, 0.8);
+  background: rgba(216, 178, 106, 0.16);
+}
+.intro-snd.is-on .snd-wave {
+  opacity: 1;
+}
+.intro-snd:hover,
+.intro-snd:focus-visible {
+  border-color: rgba(216, 178, 106, 0.9);
+  background: rgba(216, 178, 106, 0.2);
+  outline: none;
+}
+
+/* durante a intro: congela o fundo para não disputar GPU */
+html.intro-on canvas#bg,
+html.intro-on .dust,
+html.intro-on .kanji-bg,
+html.intro-on .medals-hanger,
+html.intro-on .medals-shadow,
+html.intro-on .scroll-cue,
+html.intro-on .hero-ring {
+  animation-play-state: paused !important;
+}
+html.intro-on .media::before,
+html.intro-on .top,
+html.intro-on .rail,
+html.intro-on .to-top {
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
 }
 html.intro-off .kinetic .ch {
   opacity: 1;
