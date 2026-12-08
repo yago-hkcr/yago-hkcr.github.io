@@ -48,8 +48,6 @@
     const nameEl = $('#introName');
     const kanjiEl = $('#introKanji');
     const subEl = $('#introSub');
-    const skipEl = $('#introSkip');
-    const sndEl = $('#introSnd');
     if (!nameEl || !kanjiEl || !subEl) {
       box.remove();
       rootEl.classList.remove('intro-on');
@@ -210,7 +208,8 @@
 
     /* começa as animações CSS e agenda os sons */
     box.classList.add('is-live');
-    const tStart = performance.now();
+    let tOffset = performance.now();
+    const tStart = tOffset;
     const tickAt = Array.from({ length: n }, (_, i) => 350 + i * 110);
     const timers = [];
     const later = (ms, fn) => timers.push(setTimeout(fn, ms));
@@ -242,108 +241,119 @@
     setTimeout(finish, 9500); /* trava de segurança */
 
     /* ── gesto: destrava o áudio sem pular; toque seguinte pula ── */
+    /* ── áudio obrigatório, sem pular ───────────────────────
+       Navegador só libera som com gesto do usuário. Sem gesto,
+       a coreografia roda muda e em segundo plano; no primeiro
+       toque/toqueção/clique, a animação REINICIA do zero COM
+       som — nunca pula. Clique/tecla/scroll nunca adiantam. */
     let audioOn = false;
-    let tapArmed = false;
-    const markAudioOn = () => {
-      if (audioOn) return;
-      audioOn = true;
-      if (sndEl) {
-        sndEl.classList.add('is-on');
-        sndEl.setAttribute('aria-pressed', 'true');
-      }
-      if (skipEl) skipEl.classList.add('is-on');
-      /* recupera o pulso do momento atual da coreografia */
-      const now = performance.now() - tStart;
-      if (now < KANJI) {
-        let idx = -1;
-        tickAt.forEach((ms, i) => {
-          if (ms <= now) idx = i;
-        });
-        if (idx >= 0) playTick(idx);
-      } else if (now < ZOOM) {
-        playPad();
-      } else {
-        playWhoosh();
-        playBoom(true);
-      }
-    };
-    const armAudio = () => {
+    let restarted = false;
+
+    const restartWithSound = () => {
+      if (restarted || finished) return;
+      restarted = true;
       const ctx = ensureAudio();
       if (!ctx) return;
-      if (!audioOn) {
-        tapArmed = true;
-        setTimeout(() => {
-          tapArmed = false;
-        }, 700);
-      }
-      const check = () => {
-        if (actx && actx.state === 'running') markAudioOn();
-      };
-      if (ctx.state === 'running') check();
-      else ctx.resume().then(check).catch(() => {});
+      ctx.resume().then(() => {
+        if (actx && actx.state === 'running') {
+          audioOn = true;
+          /* reinicia a coreografia do zero, agora com som */
+          box.classList.remove('is-live');
+          void box.offsetWidth;
+          /* recarrega as letras (a animação volta ao estado inicial) */
+          void nameEl.offsetWidth;
+          box.classList.add('is-live');
+          const t0 = performance.now();
+          tOffset = t0;
+          nameEl.querySelectorAll('.ich').forEach((sp, i) => {
+            const at = 350 + i * 110;
+            later(at, () => playTick(i));
+          });
+          later(KANJI, () => {
+            playBoom(false);
+            playPad();
+          });
+          later(ZOOM, () => {
+            playWhoosh();
+            playShimmer();
+            playBoom(true);
+          });
+          later(END, finish);
+        }
+      }).catch(() => {});
     };
+
+    const armAudio = () => {
+      if (finished) return;
+      if (!actx) {
+        ensureAudio();
+        if (!actx) return;
+        /* tenta rodar mudo mesmo sem gesto (Chrome com política livre
+           ou aba já interagida) — sem isso, reinicia no primeiro gesto */
+        actx.resume().then(() => {
+          if (actx && actx.state === 'running') {
+            audioOn = true;
+          }
+        }).catch(() => {});
+        return;
+      }
+      if (actx.state !== 'running') {
+        restartWithSound();
+        return;
+      }
+      if (!audioOn) audioOn = true;
+    };
+
     window.__introState = () => ({ audio: actx ? actx.state : 'none', on: audioOn });
 
-    const onGesture = () => armAudio();
+    let gestureSeen = false;
+    const onGesture = () => {
+      if (finished) return;
+      const first = !gestureSeen;
+      gestureSeen = true;
+      if (actx && actx.state === 'running') {
+        if (!audioOn) audioOn = true;
+        return;
+      }
+      if (!first) {
+        restartWithSound();
+        return;
+      }
+      ensureAudio();
+      if (actx) {
+        actx.resume().then(() => {
+          if (actx && actx.state === 'running') {
+            audioOn = true;
+            /* reinicia do zero já com som garantido */
+            if (!restarted) restartWithSound();
+          }
+        }).catch(() => {});
+      }
+    };
     doc.addEventListener('pointerdown', onGesture, { passive: true });
     doc.addEventListener('touchstart', onGesture, { passive: true });
     doc.addEventListener('keydown', onGesture);
 
-    if (sndEl) {
-      sndEl.addEventListener('click', (e) => {
-        e.stopPropagation();
-        armAudio();
-      });
-    }
-
-    const skip = () => finish();
-
-    box.addEventListener('click', (e) => {
+    /* clique/scroll/tecla NUNCA pulam a coreografia */
+    const swallow = (e) => {
       if (finished) return;
-      if (e.target.closest && e.target.closest('#introSnd')) return;
-      if (tapArmed) {
-        tapArmed = false;
-        return;
-      }
-      if (!audioOn && actx) {
-        armAudio();
-        return;
-      }
-      skip();
-    });
-    box.addEventListener('wheel', () => skip(), { passive: true });
-    doc.addEventListener('keydown', (e) => {
-      if (finished) return;
-      if (e.key === 'Escape') {
-        skip();
-        return;
-      }
-      if (e.key !== 'Enter' && e.key !== ' ') return;
       e.preventDefault();
-      if (tapArmed) {
-        tapArmed = false;
-        return;
-      }
-      if (!audioOn && actx) {
-        armAudio();
-        return;
-      }
-      skip();
-    });
-    if (skipEl) {
-      later(2500, () => skipEl.classList.add('is-on'));
-      skipEl.addEventListener('click', (e) => {
-        e.stopPropagation();
-        skip();
-      });
-      skipEl.addEventListener('keydown', (e) => {
-        if (e.key === 'Enter' || e.key === ' ') {
+      e.stopPropagation();
+    };
+    box.addEventListener('click', swallow);
+    box.addEventListener('wheel', swallow, { passive: false });
+    box.addEventListener('touchmove', swallow, { passive: false });
+    doc.addEventListener(
+      'keydown',
+      (e) => {
+        if (finished) return;
+        if (e.key === 'Escape' || e.key === 'Enter' || e.key === ' ') {
           e.preventDefault();
           e.stopPropagation();
-          skip();
         }
-      });
-    }
+      },
+      true
+    );
   };
   const splitLetters = (node) => {
     const text = node.textContent || '';

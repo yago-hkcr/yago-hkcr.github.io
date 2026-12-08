@@ -28,6 +28,35 @@
   transform: none;
 }
 
+/* ── alvos de toque ≥ 44px e microtipografia legível ─────────── */
+.brand {
+  min-height: 44px;
+}
+.top-nav a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+.ig-btn {
+  min-height: 44px;
+  padding-inline: 18px;
+}
+.tag {
+  font-size: 0.76rem;
+}
+.phone3d-kicker {
+  font-size: 0.66rem !important;
+}
+.hero-side {
+  font-size: 0.7rem;
+}
+@media (max-width: 860px) {
+  .top-nav a {
+    min-height: 44px;
+    padding-block: 6px;
+  }
+}
+
 /* ── navegação com estado ativo (scroll-spy) ───────────────────── */
 .top-nav a.is-active {
   color: var(--ink);
@@ -624,7 +653,7 @@ html.lb-open {
   display: none;
   writing-mode: vertical-rl;
   transform: translateY(-50%) rotate(180deg);
-  font-size: 0.62rem;
+  font-size: 0.7rem;
   letter-spacing: 0.34em;
   text-transform: uppercase;
   color: #ffffff3d;
@@ -640,8 +669,8 @@ html.lb-open {
 
 /* indicador de rolagem */
 .scroll-cue {
-  width: 30px;
-  height: 56px;
+  width: 44px;
+  min-height: 56px;
   padding-top: 11px;
   border-color: #ffffff1f;
   transition: border-color 0.35s ease, background 0.35s ease, box-shadow 0.35s ease;
@@ -687,7 +716,8 @@ html.lb-open {
   align-items: center;
   justify-content: flex-end;
   gap: 9px;
-  min-height: 32px;
+  min-height: 44px;
+  min-width: 44px;
   padding: 2px 0;
   color: #ffffff3d;
   text-decoration: none;
@@ -874,6 +904,9 @@ html.intro-on {
 html.intro-on body {
   overflow: hidden;
   height: 100%;
+}
+html.intro-on .skip {
+  display: none;
 }
 .intro-off .intro {
   display: none !important;
@@ -1064,87 +1097,12 @@ html.intro-on body {
     transform: scale(1.12);
   }
 }
-.intro-skip {
-  position: absolute;
-  right: max(18px, env(safe-area-inset-right));
-  bottom: max(18px, env(safe-area-inset-bottom));
-  padding: 10px 18px;
-  border: 1px solid #ffffff26;
-  border-radius: 999px;
-  background: #ffffff08;
-  color: #ffffffb3;
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-  font-size: 0.66rem;
-  letter-spacing: 0.26em;
-  text-transform: uppercase;
-  cursor: pointer;
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity 0.5s ease, border-color 0.3s ease, color 0.3s ease, background 0.3s ease;
-  -webkit-tap-highlight-color: transparent;
-}
-.intro-skip.is-on {
-  opacity: 1;
-  pointer-events: auto;
-}
-.intro-skip:hover,
-.intro-skip:focus-visible {
-  border-color: #d8b26a80;
-  color: var(--gold);
-  background: #d8b26a12;
-  outline: none;
-}
 .intro.is-done {
   opacity: 0;
   visibility: hidden;
   transition: opacity 0.7s ease, visibility 0s linear 0.7s;
   pointer-events: none;
 }
-.intro-snd {
-  position: absolute;
-  left: max(18px, env(safe-area-inset-left));
-  bottom: max(18px, env(safe-area-inset-bottom));
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  padding: 10px 16px;
-  border: 1px solid rgba(216, 178, 106, 0.45);
-  border-radius: 999px;
-  background: rgba(216, 178, 106, 0.08);
-  color: var(--gold);
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-  font-size: 0.66rem;
-  letter-spacing: 0.26em;
-  text-transform: uppercase;
-  cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
-}
-.intro-snd svg {
-  width: 16px;
-  height: 16px;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 2;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-.intro-snd .snd-wave {
-  opacity: 0.25;
-}
-.intro-snd.is-on {
-  border-color: rgba(216, 178, 106, 0.8);
-  background: rgba(216, 178, 106, 0.16);
-}
-.intro-snd.is-on .snd-wave {
-  opacity: 1;
-}
-.intro-snd:hover,
-.intro-snd:focus-visible {
-  border-color: rgba(216, 178, 106, 0.9);
-  background: rgba(216, 178, 106, 0.2);
-  outline: none;
-}
-
 /* durante a intro: congela o fundo para não disputar GPU */
 html.intro-on canvas#bg,
 html.intro-on .dust,

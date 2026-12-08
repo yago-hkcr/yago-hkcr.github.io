@@ -82,10 +82,8 @@
         var clear = function () {
           document.documentElement.classList.remove('intro-on');
         };
-        setTimeout(clear, 9000); // trava de segurança
-        window.addEventListener('load', function () {
-          setTimeout(clear, 7000);
-        });
+        /* trava de segurança: só libera depois da coreografia inteira */
+        setTimeout(clear, 12000);
       })();
     </script>
     <style>
@@ -128,14 +126,7 @@
     .kanji-bg span{position:absolute;top:50%;left:50%;writing-mode:vertical-rl;font-family:"Yu Mincho","Hiragino Mincho ProN","MS Mincho",serif;font-size:clamp(150px,21vw,330px);line-height:.9;letter-spacing:.04em;color:#f2efe9;opacity:0;filter:blur(.6px);text-shadow:0 0 80px rgba(216,178,106,.10);will-change:opacity,transform}
     @media(max-width:860px){.kanji-bg{right:-16vw}.kanji-bg span{font-size:46vw}}
 
-    /* ── botão de som ── */
-    .sound-btn{display:inline-grid;place-items:center;width:38px;height:38px;border-radius:50%;border:1px solid var(--line);background:var(--glass);color:var(--muted);cursor:pointer;transition:color .25s ease,border-color .25s ease,background .25s ease,transform .3s ease}
-    .sound-btn:hover{color:var(--gold);border-color:#d8b26a80;background:#d8b26a1a;transform:translateY(-1px)}
-    .sound-btn svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
-    .sound-btn .slash{display:none}
-    .sound-btn[aria-pressed="false"] .w1,.sound-btn[aria-pressed="false"] .w2{display:none}
-    .sound-btn[aria-pressed="false"] .slash{display:block;stroke:var(--gold)}
-    .sound-btn[aria-pressed="true"]{color:var(--gold)}
+
 
     /* ── cartão 3D do telefone ── */
     .phone3d{display:inline-block;margin-top:26px;perspective:900px;text-decoration:none;outline:none}
@@ -204,11 +195,6 @@
       <div class="intro-name" id="introName">YAGO ASSIS</div>
       <div class="intro-kanji" id="introKanji">柔道</div>
       <div class="intro-sub" id="introSub">Judô · Jiu-Jitsu</div>
-      <button class="intro-snd" id="introSnd" type="button" aria-label="Ativar som da introdução" aria-pressed="false">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5L12 19V5L7.5 9.5H4Z"/><path class="snd-wave" d="M15.5 9a4.5 4.5 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/></svg>
-        <span>som</span>
-      </button>
-      <div class="intro-skip" id="introSkip" role="button" tabindex="0" aria-label="Pular introdução">pular</div>
     </div>
     <a class="skip" href="#topo">Pular para o conteúdo</a>
     <canvas id="bg" aria-hidden="true"></canvas>
@@ -234,15 +220,6 @@
           <a href="#galeria">Momentos</a>
           <a href="#medalhas">Conquistas</a>
         </nav>
-
-        <button class="sound-btn" id="soundBtn" type="button" aria-pressed="true" aria-label="Desligar o som" title="Som">
-          <svg viewBox="0 0 24 24" aria-hidden="true">
-            <path d="M4 9.5v5a1 1 0 0 0 1 1h3.2l4.3 3.4c.6.5 1.5.1 1.5-.7V5.8c0-.8-.9-1.2-1.5-.7L8.2 8.5H5a1 1 0 0 0-1 1z"></path>
-            <path class="w1" d="M16 8.6a5 5 0 0 1 0 6.8"></path>
-            <path class="w2" d="M18.6 6a9 9 0 0 1 0 12"></path>
-            <path class="slash" d="M3.5 3.5l17 17"></path>
-          </svg>
-        </button>
 
         <a class="ig-btn" data-athlete="instagram" href="#" target="_blank" rel="noopener">
           <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
@@ -507,11 +484,10 @@
   addEventListener('resize', kUpdate, { passive: true });
   kanjiTick();
 
-  /* ───────── som sintetizado ───────── */
-  const btn = document.getElementById('soundBtn');
+  /* ───────── som sintetizado (sempre ligado) ───────── */
   let ctx = null, master = null, noise = null;
-  let enabled = true;
-  try { enabled = localStorage.getItem('ya:sound') !== 'off'; } catch (e) {}
+  const enabled = true;
+  try { localStorage.removeItem('ya:sound'); } catch (e) {}
   let lastY = scrollY, lastWhoosh = 0, lastChime = 0;
 
   function ensure() {
@@ -602,7 +578,7 @@
   /* clique em links/botões */
   document.addEventListener('pointerdown', e => {
     const el = e.target.closest('a, button');
-    if (!el || el.id === 'soundBtn') return;
+    if (!el) return;
     blip(560, 0.055, 'triangle', 0.05, 0.82);
   }, true);
 
@@ -642,18 +618,6 @@
   /* desbloqueia o áudio no primeiro gesto */
   const wake = () => { if (enabled) ensure(); };
   ['pointerdown', 'keydown', 'touchstart'].forEach(ev => addEventListener(ev, wake, { once: true, passive: true }));
-
-  /* botão de som */
-  if (btn) {
-    btn.setAttribute('aria-pressed', enabled ? 'true' : 'false');
-    btn.addEventListener('click', () => {
-      enabled = !enabled;
-      try { localStorage.setItem('ya:sound', enabled ? 'on' : 'off'); } catch (e) {}
-      btn.setAttribute('aria-pressed', enabled ? 'true' : 'false');
-      btn.setAttribute('aria-label', enabled ? 'Desligar o som' : 'Ligar o som');
-      if (enabled) { ensure(); chime(0.06); }
-    });
-  }
 })();
   </script>
   <script>
