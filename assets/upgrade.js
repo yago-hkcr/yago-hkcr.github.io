@@ -254,9 +254,6 @@
       if (finished) return;
       finished = true;
       cancelAnimationFrame(rafId);
-      try {
-        sessionStorage.setItem('intro-played', '1');
-      } catch (e) {}
       box.classList.add('is-done');
       rootEl.classList.remove('intro-on');
       rootEl.classList.add('intro-off');

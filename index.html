@@ -71,14 +71,10 @@
     <link rel="stylesheet" crossorigin href="/assets/index-C8C33Y2N.css">
     <link rel="stylesheet" href="/assets/upgrade.css" />
     <script>
-      // intro: bloqueia o scroll antes do primeiro paint
+      // intro: toca a cada abertura; bloqueia o scroll antes do primeiro paint
       (function () {
         var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-        var played = false;
-        try {
-          played = sessionStorage.getItem('intro-played') === '1';
-        } catch (e) {}
-        if (reduced || played) {
+        if (reduced) {
           document.documentElement.classList.add('intro-off');
           return;
         }
