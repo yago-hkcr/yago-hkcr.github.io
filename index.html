@@ -94,8 +94,13 @@
     .hero-card:after{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(180deg,rgba(3,4,6,0) 48%,rgba(3,4,6,.78) 100%)}
     .hero-card-foot{z-index:3}
     @media (max-width:860px){
-      .hero-card{background:#050506}
-      .hero-photo{object-fit:contain;object-position:50% 50%}
+      .hero-card{background:#050506;aspect-ratio:4 / 5}
+      .hero-photo{object-fit:cover;object-position:50% 16%}
+      .hero-card-foot{left:12px;right:12px;bottom:12px;gap:6px;align-items:flex-end}
+      .hero-card-foot .tag{font-size:clamp(.72rem,2.6vw,.78rem);padding:6px 10px;white-space:nowrap;max-width:100%}
+    }
+    @media (max-width:400px){
+      .hero-card-foot{flex-direction:column;align-items:flex-start}
     }
 
     /* ── medalhas penduradas ── */
@@ -122,9 +127,9 @@
     }
 
     /* ── kanji de fundo (柔道 → 柔術) ── */
-    .kanji-bg{position:fixed;top:50%;right:clamp(-8vw,-2vw,10px);z-index:1;transform:translateY(-50%);pointer-events:none;mix-blend-mode:screen}
-    .kanji-bg span{position:absolute;top:50%;left:50%;writing-mode:vertical-rl;font-family:"Yu Mincho","Hiragino Mincho ProN","MS Mincho",serif;font-size:clamp(150px,21vw,330px);line-height:.9;letter-spacing:.04em;color:#f2efe9;opacity:0;filter:blur(.6px);text-shadow:0 0 80px rgba(216,178,106,.10);will-change:opacity,transform}
-    @media(max-width:860px){.kanji-bg{right:-16vw}.kanji-bg span{font-size:46vw}}
+    .kanji-bg{position:fixed;top:50%;left:0;right:0;z-index:1;transform:translateY(-50%);pointer-events:none;mix-blend-mode:screen}
+    .kanji-bg span{position:absolute;top:50%;right:0;left:auto;transform:translateY(-50%);writing-mode:vertical-rl;font-family:"Yu Mincho","Hiragino Mincho ProN","MS Mincho",serif;font-size:clamp(150px,21vw,330px);line-height:.9;letter-spacing:.04em;color:#f2efe9;opacity:0;filter:blur(.6px);text-shadow:0 0 80px rgba(216,178,106,.10);will-change:opacity,transform}
+    @media(max-width:860px){.kanji-bg{right:0}.kanji-bg span{font-size:clamp(120px,34vw,220px)}}
 
 
 
@@ -157,7 +162,7 @@
     }
     .phone3d-ico svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
     .phone3d-copy{display:flex;flex-direction:column;gap:4px;min-width:0}
-    .phone3d-kicker{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.6rem;letter-spacing:.26em;text-transform:uppercase;color:var(--gold)}
+    .phone3d-kicker{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:clamp(0.75rem,0.5vw,0.8rem);letter-spacing:.26em;text-transform:uppercase;color:var(--gold)}
     .phone3d-num{
       font-family:var(--display);font-size:clamp(1.5rem,3.2vw,2.05rem);line-height:1;letter-spacing:.015em;color:#f6f1e6;
       text-shadow:0 1px 0 #b98f42,0 2px 0 #9a7634,0 3px 0 #7c5f28,0 4px 0 #5f471d,0 5px 0 #463414,0 10px 26px rgba(0,0,0,.65);
@@ -213,7 +218,12 @@
           <span class="brand-name" data-athlete="nome">Yago Assis</span>
         </a>
 
-        <nav class="top-nav" aria-label="Seções do site">
+        <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="navPanel" aria-label="Abrir menu de seções">
+          <span class="nav-toggle-bars" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span class="nav-toggle-label" aria-hidden="true">Menu</span>
+        </button>
+
+        <nav class="top-nav" id="navPanel" aria-label="Seções do site">
           <a href="#numeros">Números</a>
           <a href="#caminho">Caminho</a>
           <a href="#modalidades">Modalidades</a>

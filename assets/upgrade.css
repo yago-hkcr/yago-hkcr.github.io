@@ -21,11 +21,13 @@
   color: #14100a;
   font-weight: 600;
   font-size: 0.9rem;
-  transform: translateY(-220%);
+  opacity: 0;
+  pointer-events: none;
   transition: transform 0.25s cubic-bezier(0.2, 0.7, 0.2, 1);
 }
 .skip:focus {
-  transform: none;
+  opacity: 1;
+  pointer-events: auto;
 }
 
 /* ── alvos de toque ≥ 44px e microtipografia legível ─────────── */
@@ -45,10 +47,10 @@
   font-size: 0.76rem;
 }
 .phone3d-kicker {
-  font-size: 0.66rem !important;
+  font-size: clamp(0.75rem, 0.5vw, 0.8rem);
 }
 .hero-side {
-  font-size: 0.7rem;
+  font-size: clamp(0.8rem, 0.5vw, 0.8rem);
 }
 @media (max-width: 860px) {
   .top-nav a {
@@ -187,25 +189,30 @@
 .gallery .cell {
   aspect-ratio: auto;
   min-height: 0;
+  /* trilha definida: sem isso o height:100% do .float/.media cai em altura
+     indefinida e a foto passa a mandar na altura (estourava a célula) */
+  grid-template-rows: minmax(0, 1fr);
 }
+.gallery .float,
+.gallery .media {
+  height: 100%;
+  min-height: 0;
+}
+/* bento: cada linha fecha exatas 12 colunas (7+5 / 7+5 / 4+4+4) */
 .gallery .cell:nth-child(1) {
-  grid-column: span 5;
+  grid-column: span 7;
   grid-row: span 2;
 }
 .gallery .cell:nth-child(2) {
-  grid-column: span 4;
+  grid-column: span 5;
 }
 .gallery .cell:nth-child(3) {
-  grid-column: span 3;
-}
-.gallery .cell:nth-child(4) {
-  grid-column: span 3;
-}
-.gallery .cell:nth-child(5) {
-  grid-column: span 4;
-}
-.gallery .cell:nth-child(6) {
   grid-column: span 5;
+}
+.gallery .cell:nth-child(4),
+.gallery .cell:nth-child(5),
+.gallery .cell:nth-child(6) {
+  grid-column: span 4;
 }
 .media {
   cursor: zoom-in;
@@ -515,7 +522,7 @@ html.lb-open {
   }
   .gallery .cell:nth-child(1) {
     grid-column: span 6;
-    grid-row: span 1;
+    grid-row: span 2;
   }
   .gallery .cell:nth-child(2),
   .gallery .cell:nth-child(3) {
@@ -540,6 +547,11 @@ html.lb-open {
     aspect-ratio: 4 / 5;
   }
   .gallery .cell:nth-child(1) {
+    grid-column: span 2;
+    aspect-ratio: 16 / 10;
+  }
+  /* última foto fecha a linha (2 colunas) em vez de deixar buraco */
+  .gallery .cell:nth-child(6) {
     grid-column: span 2;
     aspect-ratio: 16 / 10;
   }
@@ -653,7 +665,7 @@ html.lb-open {
   display: none;
   writing-mode: vertical-rl;
   transform: translateY(-50%) rotate(180deg);
-  font-size: 0.7rem;
+  font-size: clamp(0.8rem, 0.5vw, 0.8rem);
   letter-spacing: 0.34em;
   text-transform: uppercase;
   color: #ffffff3d;
@@ -1166,4 +1178,411 @@ html.intro-on .hero .reveal {
   .media-cap {
     transition: none;
   }
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   Ajustes mobile finos (kanji, header nav, hero-ring, cards)
+   ═══════════════════════════════════════════════════════════════ */
+
+/* kanji de fundo: manter dentro da viewport */
+.kanji-bg {
+  left: 0;
+  right: 0;
+}
+.kanji-bg span {
+  left: auto;
+  right: 0;
+  transform: translateY(-50%);
+}
+
+/* hero-ring: limitar ao card do herói */
+.hero-art .card.hero-card .hero-ring {
+  inset: 0;
+  left: 0;
+  right: 0;
+  top: 0;
+  bottom: 0;
+}
+
+/* header: em telas pequenas o nav deve caber na viewport,
+   sem links fora da largura (o wrap cuida; garantir que o
+   nav não estoure o .top-inner) */
+@media (max-width: 860px) {
+  .top .wrap.top-inner {
+    min-height: 0;
+  }
+  .top-nav {
+    max-width: 100%;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .top-nav::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+/* cards em grade: garantir min-width 0 (evita scroll do conteúdo) */
+.grid > * {
+  min-width: 0;
+}
+.card > * {
+  min-width: 0;
+  max-width: 100%;
+}
+
+/* hero-ring: limitar ao card do herói (fora do card em telas pequenas) */
+.hero-ring {
+  inset: 0;
+  left: 0;
+  right: 0;
+  top: 0;
+  bottom: 0;
+}
+
+/* em telas pequenas, encolher os links do top-nav para que
+   todos fiquem visíveis na viewport (sem scroll horizontal
+   indesejado dentro do header) */
+@media (max-width: 640px) {
+  .top-nav a {
+    padding: 5px 8px;
+    font-size: 0.72rem;
+    white-space: normal;
+  }
+  .top-nav {
+    gap: 4px;
+  }
+  .top .wrap.top-inner {
+    gap: 8px;
+  }
+  .top .brand .brand-name {
+    display: none;
+  }
+}
+
+/* ── correções finas definitivas ── */
+/* hero-ring dentro do card (fora em mobile) */
+.hero-art .card.hero-ring,
+.hero-card .hero-ring {
+  top: 0 !important;
+  right: 0 !important;
+  bottom: 0 !important;
+  left: 0 !important;
+}
+
+/* kanji dentro da viewport (320px) */
+.kanji-bg span {
+  max-width: 100%;
+}
+
+/* nav do header em telas pequenas: permitir wrap, sem itens fora */
+@media (max-width: 640px) {
+  .top-nav {
+    flex-wrap: wrap;
+    overflow: visible;
+  }
+  .top-nav a {
+    white-space: normal;
+    max-width: 100%;
+  }
+}
+
+/* hero-ring: sem rotação em telas pequenas (transform move o anel fora do card) */
+@media (max-width: 860px) {
+  .hero-ring {
+    animation: none !important;
+    transform: none !important;
+  }
+}
+
+/* kanji em telas pequenas: garantir dentro da viewport */
+@media (max-width: 640px) {
+  .kanji-bg span {
+    font-size: clamp(72px, 24vw, 140px);
+  }
+}
+
+/* cards: quebra de texto dentro da largura (evita scroll interno) */
+.card > *,
+.card h3,
+.card p,
+.card .stat-value,
+.card .stat-label,
+.card .stat-detail,
+.card .eyebrow,
+.card .cta-line {
+  min-width: 0;
+  max-width: 100%;
+  overflow-wrap: break-word;
+  word-break: break-word;
+}
+
+/* kanji: alinhar ao centro da tela sem extrapolar (remove translate vertical desnecessário) */
+.kanji-bg span {
+  transform: translateY(-50%) scale(1) !important;
+}
+
+/* kanji decorativos dos cards: não devem estourar o card */
+.card .stat-kanji {
+  position: absolute;
+  right: 8px;
+  top: 8px;
+  font-size: clamp(1.6rem, 6vw, 2.4rem);
+  opacity: 0.5;
+  pointer-events: none;
+}
+
+/* kanji decorativos dos cards (mode-kanji, stat-kanji): dentro do card */
+.mode-kanji,
+.stat-kanji,
+.art-kanji {
+  position: absolute;
+  right: 8px;
+  top: 8px;
+  font-size: clamp(1.4rem, 5vw, 2rem);
+  opacity: 0.5;
+  pointer-events: none;
+}
+.mode-card,
+.stat-card {
+  position: relative;
+}
+
+/* .cell: conter os floats animados dentro do card (evita overflow do .wrap/grid) */
+.cell {
+  overflow: clip;
+}
+
+/* medals: dentro da viewport (o stage tem padding; imagem levemente além do wrap) */
+.medals-stage {
+  overflow: clip;
+}
+
+/* tags no rodapé do hero-card: cabem no card em telas estreitas */
+.hero-card-foot .tag {
+  max-width: 100%;
+  min-width: 0;
+}
+.hero-card-foot .tag.ghost {
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+
+/* Ajustes de acessibilidade: tap-target do brand em telas pequenas, texto do kicker */
+@media (max-width: 640px) {
+  .top .wrap.top-inner > a.brand {
+    padding: 8px;
+  }
+  .phone3d-kicker {
+    font-size: clamp(0.75rem, 0.5vw, 0.8rem);
+  }
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   v3 · enquadramento final (nenhum corte, nada fora do container)
+   ═══════════════════════════════════════════════════════════════ */
+
+/* hero: card vertical e foto preenchendo sem barras */
+@media (max-width: 860px) {
+  .hero-card {
+    aspect-ratio: 4 / 5;
+    width: 100%;
+    max-width: 420px;
+    justify-self: center;
+    margin-inline: auto;
+  }
+  .hero-card .hero-photo {
+    object-fit: cover;
+    object-position: 50% 16%;
+  }
+  .hero-card-foot {
+    left: 12px;
+    right: 12px;
+    bottom: 12px;
+    gap: 6px;
+    align-items: flex-end;
+  }
+  .hero-card-foot .tag {
+    font-size: clamp(0.72rem, 2.6vw, 0.78rem);
+    padding: 6px 10px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .hero-card-foot .tag.ghost {
+    overflow-wrap: normal;
+    word-break: normal;
+    white-space: nowrap;
+  }
+}
+@media (max-width: 400px) {
+  .hero-card-foot {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
+
+/* nav do topo: quebra em linhas em vez de cortar itens na borda */
+@media (max-width: 860px) {
+  .top-nav {
+    flex-wrap: wrap;
+    -webkit-mask-image: none;
+    mask-image: none;
+    gap: 6px;
+    padding-inline: 0;
+  }
+  .top-nav a {
+    padding-inline: 9px;
+    font-size: 0.78rem;
+    letter-spacing: 0.02em;
+    min-height: 34px;
+  }
+  /* header cresce em 2 linhas: âncora não pode esconder o título */
+  .section {
+    scroll-margin-top: 158px;
+  }
+}
+@media (max-width: 430px) {
+  .top-nav a {
+    min-height: 40px;
+  }
+  .phone3d-kicker {
+    letter-spacing: 0.14em;
+  }
+}
+
+/* números decorativos de seção: afastados da borda para não serem cortados */
+.section[data-mark]::before {
+  right: clamp(6px, 1.6vw, 26px);
+  max-width: 100%;
+  overflow: hidden;
+}
+
+/* medalhas: imagem sempre proporcional e centralizada */
+.medals-img {
+  width: 100%;
+  max-width: min(100%, 740px);
+  height: auto;
+  object-fit: contain;
+  margin-inline: auto;
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   v4 · header compacto + menu no mobile
+   (o header fixo com 5 links abertos ocupava 175px da tela)
+   ═══════════════════════════════════════════════════════════════ */
+.nav-toggle {
+  display: none;
+  align-items: center;
+  gap: 9px;
+  min-height: 44px;
+  padding: 0 15px;
+  border-radius: 999px;
+  border: 1px solid var(--line-strong);
+  background: #ffffff08;
+  color: var(--ink);
+  font: inherit;
+  font-size: 0.78rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: border-color 0.3s ease, background 0.3s ease, color 0.3s ease;
+}
+.nav-toggle:hover,
+.nav-toggle:focus-visible {
+  border-color: #d8b26a66;
+  color: var(--gold);
+}
+.nav-toggle-bars {
+  display: grid;
+  gap: 4px;
+  width: 16px;
+}
+.nav-toggle-bars i {
+  display: block;
+  height: 1.5px;
+  border-radius: 2px;
+  background: currentColor;
+  transition: transform 0.3s ease, opacity 0.25s ease;
+}
+html.nav-open .nav-toggle-bars i:nth-child(1) {
+  transform: translateY(5.5px) rotate(45deg);
+}
+html.nav-open .nav-toggle-bars i:nth-child(2) {
+  opacity: 0;
+}
+html.nav-open .nav-toggle-bars i:nth-child(3) {
+  transform: translateY(-5.5px) rotate(-45deg);
+}
+
+@media (max-width: 860px) {
+  :root {
+    --header-h: 68px;
+  }
+  .nav-toggle {
+    display: inline-flex;
+  }
+  .top-nav {
+    position: fixed;
+    top: calc(var(--header-h) + 10px);
+    left: max(12px, env(safe-area-inset-left));
+    right: max(12px, env(safe-area-inset-right));
+    width: auto;
+    max-width: none;
+    margin: 0;
+    z-index: 45;
+    display: grid;
+    gap: 4px;
+    padding: 10px;
+    border-radius: 20px;
+    border: 1px solid #ffffff1f;
+    background: #0a0c0ff2;
+    -webkit-backdrop-filter: blur(20px) saturate(140%);
+    backdrop-filter: blur(20px) saturate(140%);
+    box-shadow: 0 34px 80px -34px #000;
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(-10px);
+    transition: opacity 0.28s ease, transform 0.28s cubic-bezier(0.2, 0.7, 0.2, 1), visibility 0.28s;
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
+  html.nav-open .top-nav {
+    opacity: 1;
+    visibility: visible;
+    transform: none;
+  }
+  .top-nav a {
+    min-height: 48px;
+    padding-inline: 14px;
+    font-size: 0.82rem;
+    letter-spacing: 0.02em;
+    border-radius: 12px;
+  }
+  .section {
+    scroll-margin-top: calc(var(--header-h) + 16px);
+  }
+}
+
+/* ═══ v5 · lightbox dentro da tela em qualquer altura ═══ */
+.lb[open] {
+  grid-template-rows: minmax(0, 1fr);
+}
+.lb-frame {
+  min-height: 0;
+}
+.lb-figure {
+  height: 100%;
+  min-height: 0;
+}
+.lb-media {
+  min-height: 0;
+}
+.lb-media img,
+.lb-media video {
+  max-width: min(100%, 1080px);
+  max-height: calc(100dvh - 190px);
+  width: auto;
+  height: auto;
+  object-fit: contain;
 }

@@ -765,6 +765,30 @@
     update();
   };
 
+  /* ── 6b. menu do topo no mobile ──────────────────────────────── */
+  const navToggle = () => {
+    const btn = $('.nav-toggle');
+    const nav = $('.top-nav');
+    if (!btn || !nav) return;
+    const set = (open) => {
+      root.classList.toggle('nav-open', open);
+      btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+      btn.setAttribute('aria-label', open ? 'Fechar menu de seções' : 'Abrir menu de seções');
+    };
+    btn.addEventListener('click', () => set(!root.classList.contains('nav-open')));
+    nav.addEventListener('click', (e) => {
+      if (e.target.closest('a')) set(false);
+    });
+    doc.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && root.classList.contains('nav-open')) set(false);
+    });
+    const wide = window.matchMedia('(min-width: 861px)');
+    const onWide = () => set(false);
+    if (wide.addEventListener) wide.addEventListener('change', onWide);
+    else if (wide.addListener) wide.addListener(onWide);
+    set(false);
+  };
+
   /* ── boot ────────────────────────────────────────────────────── */
   const boot = () => {
     intro();
@@ -775,6 +799,7 @@
     rail();
     pathProgress();
     scrollSpy();
+    navToggle();
     lightbox();
     toTop();
   };
